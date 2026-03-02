@@ -1,0 +1,135 @@
+specVersion: v0.1.0
+
+package:
+  name: aave_v2_polygon
+  version: v0.1.0
+  description: >
+    Full-fidelity AAVE V2 indexer for Polygon — all lending events, reserve
+    state, user collateral flags, lifetime totals, and incentives.
+    Sinks to PostgreSQL (operational) and ClickHouse (analytics).
+  url: https://github.com/streamingfast/substreams-aave-v2-polygon
+  image: ./aave.jpeg
+
+imports:
+  database: https://github.com/streamingfast/substreams-sink-database-changes/releases/download/v3.0.0/substreams-sink-database-changes-v3.0.0.spkg
+  sql:      https://github.com/streamingfast/substreams-sink-sql/releases/download/protodefs-v1.0.7/substreams-sink-sql-protodefs-v1.0.7.spkg
+
+protobuf:
+  files:
+    - aave.proto
+  importPaths:
+    - ./proto
+  excludePaths:
+    - sf/substreams
+    - google
+
+binaries:
+  default:
+    type: wasm/rust-v1
+    file: ./target/wasm32-unknown-unknown/release/aave_v2_polygon.wasm
+
+network: polygon
+
+# ─── AAVE V2 Polygon deployment facts ─────────────────────────────────────────
+#   LendingPool:              0x8dff5e27ea6b7ac08ebfdf9eb090f32ee9a30fcf
+#   LendingPoolConfigurator:  0x26db2B833021583566323E3b8985999981b9F1F3
+#   IncentivesController:     0x357D51124f59836DeD84c8a1730D72B749d8BC23
+#   Deployment block:         ~4,607,000  (2021-05-29)
+
+modules:
+
+  # ── Stage 1: Extract all AAVE events from every block ─────────────────────
+  - name: map_aave_events
+    kind: map
+    initialBlock: 4607000
+    inputs:
+      - source: sf.ethereum.type.v2.Block
+    output:
+      type: proto:aave.v1.AaveEvents
+    doc: |
+      Scans every Polygon block for events emitted by the AAVE V2
+      LendingPool, LendingPoolConfigurator, and IncentivesController
+      contracts. Outputs a strongly-typed AaveEvents message.
+
+  # ── Stage 2: Stores (parallel — all fed by map_aave_events) ───────────────
+
+  - name: store_reserve_state
+    kind: store
+    initialBlock: 4607000
+    updatePolicy: set
+    valueType: proto:aave.v1.ReserveState
+    inputs:
+      - map: map_aave_events
+    doc: |
+      Tracks the latest configuration and rate data for each reserve.
+      Updated by ReserveDataUpdated, ReserveInitialized,
+      CollateralConfigurationChanged, ReserveFactor/Borrowing/Active/Frozen
+      events. Key: "reserve:{address}".
+
+  - name: store_reserve_lifetime_totals
+    kind: store
+    initialBlock: 4607000
+    updatePolicy: add
+    valueType: bigint
+    inputs:
+      - map: map_aave_events
+    doc: |
+      Lifetime cumulative totals per reserve for deposits, withdrawals,
+      borrows, repays, liquidations, and flash-loans (raw token amounts).
+      Key: "{reserve}:{metric}" — e.g. "0xabc...:deposits".
+
+  - name: store_user_collateral
+    kind: store
+    initialBlock: 4607000
+    updatePolicy: set
+    valueType: string
+    inputs:
+      - map: map_aave_events
+    doc: |
+      Tracks which reserves each user has enabled as collateral.
+      Value: "{enabled}:{block}:{timestamp}".
+      Key: "{user}:{reserve}".
+
+  - name: store_protocol_stats
+    kind: store
+    initialBlock: 4607000
+    updatePolicy: add
+    valueType: bigint
+    inputs:
+      - map: map_aave_events
+    doc: |
+      Protocol-wide rolling action counters and per-user event counts.
+      Keys: "total:{action}", "user:{addr}:{action}_count",
+            "liquidator:{addr}:count".
+
+  # ── Stage 3: PostgreSQL sink module ───────────────────────────────────────
+  - name: db_out
+    kind: map
+    initialBlock: 4607000
+    inputs:
+      - map: map_aave_events
+      - store: store_reserve_state
+        mode: deltas
+      - store: store_reserve_lifetime_totals
+        mode: deltas
+      - store: store_user_collateral
+        mode: deltas
+    output:
+      type: proto:sf.substreams.sink.database.v1.DatabaseChanges
+    doc: |
+      Combines raw AAVE events with store deltas to produce a stream of
+      DatabaseChanges for the substreams-sink-sql PostgreSQL sink.
+      Tables: aave_deposits, aave_withdrawals, aave_borrows, aave_repays,
+              aave_liquidations, aave_flash_loans, aave_rate_swaps,
+              aave_rebalances, aave_reserve_rate_history,
+              aave_reserves (state), aave_reserve_totals,
+              aave_user_collateral, aave_incentives_accrued,
+              aave_incentives_claimed.
+
+# ── Sink: PostgreSQL ──────────────────────────────────────────────────────────
+sink:
+  module: db_out
+  type: sf.substreams.sink.sql.v1.Service
+  config:
+    schema: ./schema.sql
+    engine: postgres

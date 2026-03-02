@@ -1,0 +1,95 @@
+specVersion: v0.1.0
+
+package:
+  name: aave_v2_polygon_clickhouse
+  version: v0.1.0
+  description: >
+    AAVE V2 Polygon — ClickHouse analytics sink variant.
+    Same WASM binary as the Postgres variant; different schema and engine.
+  image: ./aave.jpeg
+
+imports:
+  database: https://github.com/streamingfast/substreams-sink-database-changes/releases/download/v3.0.0/substreams-sink-database-changes-v3.0.0.spkg
+  sql:      https://github.com/streamingfast/substreams-sink-sql/releases/download/protodefs-v1.0.7/substreams-sink-sql-protodefs-v1.0.7.spkg
+
+protobuf:
+  files:
+    - aave.proto
+  importPaths:
+    - ./proto
+  excludePaths:
+    - sf/substreams
+    - google
+
+binaries:
+  default:
+    type: wasm/rust-v1
+    file: ./target/wasm32-unknown-unknown/release/aave_v2_polygon.wasm
+
+network: polygon
+
+modules:
+
+  - name: map_aave_events
+    kind: map
+    initialBlock: 4607000
+    inputs:
+      - source: sf.ethereum.type.v2.Block
+    output:
+      type: proto:aave.v1.AaveEvents
+
+  - name: store_reserve_state
+    kind: store
+    initialBlock: 4607000
+    updatePolicy: set
+    valueType: proto:aave.v1.ReserveState
+    inputs:
+      - map: map_aave_events
+
+  - name: store_reserve_lifetime_totals
+    kind: store
+    initialBlock: 4607000
+    updatePolicy: add
+    valueType: bigint
+    inputs:
+      - map: map_aave_events
+
+  - name: store_user_collateral
+    kind: store
+    initialBlock: 4607000
+    updatePolicy: set
+    valueType: string
+    inputs:
+      - map: map_aave_events
+
+  - name: store_protocol_stats
+    kind: store
+    initialBlock: 4607000
+    updatePolicy: add
+    valueType: bigint
+    inputs:
+      - map: map_aave_events
+
+  # db_out is reused — same DatabaseChanges output works for ClickHouse too.
+  # The sink engine and schema are swapped below.
+  - name: db_out
+    kind: map
+    initialBlock: 4607000
+    inputs:
+      - map: map_aave_events
+      - store: store_reserve_state
+        mode: deltas
+      - store: store_reserve_lifetime_totals
+        mode: deltas
+      - store: store_user_collateral
+        mode: deltas
+    output:
+      type: proto:sf.substreams.sink.database.v1.DatabaseChanges
+
+# ── Sink: ClickHouse ──────────────────────────────────────────────────────────
+sink:
+  module: db_out
+  type: sf.substreams.sink.sql.v1.Service
+  config:
+    schema: ./clickhouse-schema.sql
+    engine: clickhouse

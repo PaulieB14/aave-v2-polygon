@@ -1,0 +1,139 @@
+[
+  {
+    "anonymous": false,
+    "inputs": [
+      {"indexed": true,  "name": "reserve",     "type": "address"},
+      {"indexed": false, "name": "user",         "type": "address"},
+      {"indexed": true,  "name": "onBehalfOf",   "type": "address"},
+      {"indexed": false, "name": "amount",       "type": "uint256"},
+      {"indexed": true,  "name": "referral",     "type": "uint16"}
+    ],
+    "name": "Deposit",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {"indexed": true,  "name": "reserve", "type": "address"},
+      {"indexed": true,  "name": "user",    "type": "address"},
+      {"indexed": true,  "name": "to",      "type": "address"},
+      {"indexed": false, "name": "amount",  "type": "uint256"}
+    ],
+    "name": "Withdraw",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {"indexed": true,  "name": "reserve",          "type": "address"},
+      {"indexed": false, "name": "user",              "type": "address"},
+      {"indexed": true,  "name": "onBehalfOf",        "type": "address"},
+      {"indexed": false, "name": "amount",            "type": "uint256"},
+      {"indexed": false, "name": "borrowRateMode",    "type": "uint256"},
+      {"indexed": false, "name": "borrowRate",        "type": "uint256"},
+      {"indexed": true,  "name": "referral",          "type": "uint16"}
+    ],
+    "name": "Borrow",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {"indexed": true,  "name": "reserve", "type": "address"},
+      {"indexed": true,  "name": "user",    "type": "address"},
+      {"indexed": true,  "name": "repayer", "type": "address"},
+      {"indexed": false, "name": "amount",  "type": "uint256"}
+    ],
+    "name": "Repay",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {"indexed": true,  "name": "reserve",  "type": "address"},
+      {"indexed": true,  "name": "user",     "type": "address"},
+      {"indexed": false, "name": "rateMode", "type": "uint256"}
+    ],
+    "name": "Swap",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {"indexed": true, "name": "reserve", "type": "address"},
+      {"indexed": true, "name": "user",    "type": "address"}
+    ],
+    "name": "ReserveUsedAsCollateralEnabled",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {"indexed": true, "name": "reserve", "type": "address"},
+      {"indexed": true, "name": "user",    "type": "address"}
+    ],
+    "name": "ReserveUsedAsCollateralDisabled",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {"indexed": true, "name": "reserve", "type": "address"},
+      {"indexed": true, "name": "user",    "type": "address"}
+    ],
+    "name": "RebalanceStableBorrowRate",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {"indexed": true,  "name": "target",       "type": "address"},
+      {"indexed": true,  "name": "initiator",    "type": "address"},
+      {"indexed": true,  "name": "asset",        "type": "address"},
+      {"indexed": false, "name": "amount",       "type": "uint256"},
+      {"indexed": false, "name": "premium",      "type": "uint256"},
+      {"indexed": false, "name": "referralCode", "type": "uint16"}
+    ],
+    "name": "FlashLoan",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {"indexed": true,  "name": "collateralAsset",            "type": "address"},
+      {"indexed": true,  "name": "debtAsset",                  "type": "address"},
+      {"indexed": true,  "name": "user",                       "type": "address"},
+      {"indexed": false, "name": "debtToCover",                "type": "uint256"},
+      {"indexed": false, "name": "liquidatedCollateralAmount", "type": "uint256"},
+      {"indexed": false, "name": "liquidator",                 "type": "address"},
+      {"indexed": false, "name": "receiveAToken",              "type": "bool"}
+    ],
+    "name": "LiquidationCall",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {"indexed": true,  "name": "reserve",             "type": "address"},
+      {"indexed": false, "name": "liquidityRate",        "type": "uint256"},
+      {"indexed": false, "name": "stableBorrowRate",     "type": "uint256"},
+      {"indexed": false, "name": "variableBorrowRate",   "type": "uint256"},
+      {"indexed": false, "name": "liquidityIndex",       "type": "uint256"},
+      {"indexed": false, "name": "variableBorrowIndex",  "type": "uint256"}
+    ],
+    "name": "ReserveDataUpdated",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [],
+    "name": "Paused",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [],
+    "name": "Unpaused",
+    "type": "event"
+  }
+]

@@ -1,0 +1,276 @@
+syntax = "proto3";
+
+package aave.v1;
+
+// ─── Top-level block output ───────────────────────────────────────────────────
+
+message AaveEvents {
+  BlockInfo block_info = 1;
+  repeated Deposit          deposits            = 2;
+  repeated Withdraw         withdrawals         = 3;
+  repeated Borrow           borrows             = 4;
+  repeated Repay            repays              = 5;
+  repeated LiquidationCall  liquidations        = 6;
+  repeated FlashLoan        flash_loans         = 7;
+  repeated ReserveDataUpdated reserve_updates   = 8;
+  repeated RateSwap         rate_swaps          = 9;
+  repeated CollateralToggle collateral_toggles  = 10;
+  repeated RebalanceStableBorrowRate rebalances = 11;
+  repeated ReserveInitialized reserve_inits     = 12;
+  repeated ReserveConfigChanged reserve_configs = 13;
+  repeated ReserveFactorChanged factor_changes  = 14;
+  repeated ReserveBorrowingChanged borrow_changes = 15;
+  repeated ReserveActiveChanged active_changes  = 16;
+  repeated ReserveFrozenChanged frozen_changes  = 17;
+  repeated IncentivesAccrued incentives_accrued = 18;
+  repeated IncentivesClaimed incentives_claimed = 19;
+  bool pool_paused = 20;
+  bool pool_unpaused = 21;
+}
+
+message BlockInfo {
+  uint64 number    = 1;
+  uint64 timestamp = 2;
+  string hash      = 3;
+}
+
+// ─── Raw Events ───────────────────────────────────────────────────────────────
+
+message Deposit {
+  string tx_hash      = 1;
+  uint64 log_index    = 2;
+  uint64 block_number = 3;
+  uint64 timestamp    = 4;
+  string reserve      = 5;  // underlying token address
+  string user         = 6;
+  string on_behalf_of = 7;
+  string amount       = 8;  // uint256 as decimal string
+  uint32 referral     = 9;
+  uint64 log_ordinal  = 10;
+}
+
+message Withdraw {
+  string tx_hash      = 1;
+  uint64 log_index    = 2;
+  uint64 block_number = 3;
+  uint64 timestamp    = 4;
+  string reserve      = 5;
+  string user         = 6;
+  string to           = 7;
+  string amount       = 8;
+  uint64 log_ordinal  = 9;
+}
+
+message Borrow {
+  string tx_hash          = 1;
+  uint64 log_index        = 2;
+  uint64 block_number     = 3;
+  uint64 timestamp        = 4;
+  string reserve          = 5;
+  string user             = 6;
+  string on_behalf_of     = 7;
+  string amount           = 8;
+  uint32 interest_rate_mode = 9;  // 1=stable, 2=variable
+  string borrow_rate      = 10;
+  uint32 referral         = 11;
+  uint64 log_ordinal      = 12;
+}
+
+message Repay {
+  string tx_hash      = 1;
+  uint64 log_index    = 2;
+  uint64 block_number = 3;
+  uint64 timestamp    = 4;
+  string reserve      = 5;
+  string user         = 6;
+  string repayer      = 7;
+  string amount       = 8;
+  uint64 log_ordinal  = 9;
+}
+
+message LiquidationCall {
+  string tx_hash                     = 1;
+  uint64 log_index                   = 2;
+  uint64 block_number                = 3;
+  uint64 timestamp                   = 4;
+  string collateral_asset            = 5;
+  string debt_asset                  = 6;
+  string user                        = 7;
+  string debt_to_cover               = 8;
+  string liquidated_collateral_amount = 9;
+  string liquidator                  = 10;
+  bool   receive_a_token             = 11;
+  uint64 log_ordinal                 = 12;
+}
+
+message FlashLoan {
+  string tx_hash      = 1;
+  uint64 log_index    = 2;
+  uint64 block_number = 3;
+  uint64 timestamp    = 4;
+  string target       = 5;
+  string initiator    = 6;
+  string asset        = 7;
+  string amount       = 8;
+  string premium      = 9;
+  uint32 referral_code = 10;
+  uint64 log_ordinal  = 11;
+}
+
+message ReserveDataUpdated {
+  string tx_hash              = 1;
+  uint64 log_index            = 2;
+  uint64 block_number         = 3;
+  uint64 timestamp            = 4;
+  string reserve              = 5;
+  string liquidity_rate       = 6;  // ray (1e27)
+  string stable_borrow_rate   = 7;  // ray
+  string variable_borrow_rate = 8;  // ray
+  string liquidity_index      = 9;  // ray
+  string variable_borrow_index = 10; // ray
+  uint64 log_ordinal          = 11;
+}
+
+message RateSwap {
+  string tx_hash      = 1;
+  uint64 log_index    = 2;
+  uint64 block_number = 3;
+  uint64 timestamp    = 4;
+  string reserve      = 5;
+  string user         = 6;
+  uint32 rate_mode    = 7;  // the NEW mode (1=stable, 2=variable)
+  uint64 log_ordinal  = 8;
+}
+
+message CollateralToggle {
+  string tx_hash      = 1;
+  uint64 log_index    = 2;
+  uint64 block_number = 3;
+  uint64 timestamp    = 4;
+  string reserve      = 5;
+  string user         = 6;
+  bool   enabled      = 7;
+  uint64 log_ordinal  = 8;
+}
+
+message RebalanceStableBorrowRate {
+  string tx_hash      = 1;
+  uint64 log_index    = 2;
+  uint64 block_number = 3;
+  uint64 timestamp    = 4;
+  string reserve      = 5;
+  string user         = 6;
+  uint64 log_ordinal  = 7;
+}
+
+message ReserveInitialized {
+  string tx_hash                  = 1;
+  uint64 block_number             = 2;
+  uint64 timestamp                = 3;
+  string asset                    = 4;
+  string a_token                  = 5;
+  string stable_debt_token        = 6;
+  string variable_debt_token      = 7;
+  string interest_rate_strategy   = 8;
+}
+
+message ReserveConfigChanged {
+  string tx_hash                = 1;
+  uint64 block_number           = 2;
+  uint64 timestamp              = 3;
+  string asset                  = 4;
+  string ltv                    = 5;  // bps (e.g. 7500 = 75%)
+  string liquidation_threshold  = 6;  // bps
+  string liquidation_bonus      = 7;  // bps (e.g. 10500 = 5% bonus)
+}
+
+message ReserveFactorChanged {
+  string tx_hash      = 1;
+  uint64 block_number = 2;
+  uint64 timestamp    = 3;
+  string asset        = 4;
+  string factor       = 5;  // bps (e.g. 1000 = 10%)
+}
+
+message ReserveBorrowingChanged {
+  string tx_hash              = 1;
+  uint64 block_number         = 2;
+  uint64 timestamp            = 3;
+  string asset                = 4;
+  bool   enabled              = 5;
+  bool   stable_rate_enabled  = 6;
+}
+
+message ReserveActiveChanged {
+  string tx_hash      = 1;
+  uint64 block_number = 2;
+  uint64 timestamp    = 3;
+  string asset        = 4;
+  bool   active       = 5;
+}
+
+message ReserveFrozenChanged {
+  string tx_hash      = 1;
+  uint64 block_number = 2;
+  uint64 timestamp    = 3;
+  string asset        = 4;
+  bool   frozen       = 5;
+}
+
+message IncentivesAccrued {
+  string tx_hash      = 1;
+  uint64 block_number = 2;
+  uint64 timestamp    = 3;
+  string user         = 4;
+  string amount       = 5;
+}
+
+message IncentivesClaimed {
+  string tx_hash      = 1;
+  uint64 block_number = 2;
+  uint64 timestamp    = 3;
+  string user         = 4;
+  string to           = 5;
+  string amount       = 6;
+}
+
+// ─── Store State Protos ───────────────────────────────────────────────────────
+
+// Stored per-reserve; updated by multiple event types across blocks.
+message ReserveState {
+  string address                = 1;
+  // Rate data (from ReserveDataUpdated)
+  string liquidity_rate         = 2;   // ray
+  string stable_borrow_rate     = 3;   // ray
+  string variable_borrow_rate   = 4;   // ray
+  string liquidity_index        = 5;   // ray
+  string variable_borrow_index  = 6;   // ray
+  // Config (from CollateralConfigurationChanged)
+  string ltv                    = 7;   // bps
+  string liquidation_threshold  = 8;   // bps
+  string liquidation_bonus      = 9;   // bps
+  // Flags (from configurator events)
+  bool   borrowing_enabled      = 10;
+  bool   stable_rate_enabled    = 11;
+  bool   is_active              = 12;
+  bool   is_frozen              = 13;
+  // Token addresses (from ReserveInitialized)
+  string a_token                = 14;
+  string stable_debt_token      = 15;
+  string variable_debt_token    = 16;
+  string interest_rate_strategy = 17;
+  string reserve_factor         = 18;  // bps
+  // Metadata
+  uint64 last_update_block      = 19;
+  uint64 last_update_timestamp  = 20;
+}
+
+// Stored per-user per-reserve; tracks collateral toggle only.
+// Actual aToken/debt balances require separate aToken-transfer tracking.
+message UserCollateralState {
+  string user                   = 1;
+  string reserve                = 2;
+  bool   use_as_collateral      = 3;
+  uint64 last_update_block      = 4;
+  uint64 last_update_timestamp  = 5;
+}

@@ -1,0 +1,79 @@
+version: "3.9"
+
+# =============================================================================
+# AAVE V2 Polygon — local development stack
+#
+# Services:
+#   postgres    — operational sink (normalized, ACID, relational)
+#   clickhouse  — analytics sink  (columnar, OHLC MVs, aggregates)
+#
+# Usage:
+#   docker compose up -d
+#   # -- build spkg --
+#   substreams build                         # produces postgres spkg
+#   substreams build substreams-clickhouse.yaml  # produces clickhouse spkg
+#   # -- setup schemas --
+#   substreams-sink-sql setup "$PG_DSN"  ./aave_v2_polygon-v0.1.0.spkg
+#   substreams-sink-sql setup "$CH_DSN"  ./aave_v2_polygon_clickhouse-v0.1.0.spkg
+#   # -- run sinks --
+#   substreams-sink-sql run "$PG_DSN"    ./aave_v2_polygon-v0.1.0.spkg &
+#   substreams-sink-sql run "$CH_DSN"    ./aave_v2_polygon_clickhouse-v0.1.0.spkg &
+# =============================================================================
+
+services:
+
+  # ── PostgreSQL ─────────────────────────────────────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB:       aave
+      POSTGRES_USER:     aave
+      POSTGRES_PASSWORD: aave_dev
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aave -d aave"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ── ClickHouse ─────────────────────────────────────────────────────────────
+  clickhouse:
+    image: clickhouse/clickhouse-server:24-alpine
+    restart: unless-stopped
+    environment:
+      CLICKHOUSE_DB:                aave
+      CLICKHOUSE_USER:              aave
+      CLICKHOUSE_PASSWORD:          aave_dev
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: 1
+    ports:
+      - "8123:8123"   # HTTP interface (used by substreams-sink-sql)
+      - "9000:9000"   # Native TCP interface
+    volumes:
+      - ch_data:/var/lib/clickhouse
+    ulimits:
+      nofile:
+        soft: 262144
+        hard: 262144
+    healthcheck:
+      test: ["CMD", "clickhouse-client", "--user=aave", "--password=aave_dev", "--query=SELECT 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  pg_data:
+  ch_data:
+
+# =============================================================================
+# Connection strings for the sink CLI
+#
+#   PG_DSN="psql://aave:aave_dev@localhost:5432/aave?sslmode=disable"
+#   CH_DSN="clickhouse://aave:aave_dev@localhost:9000/aave"
+#
+# Authenticate with The Graph Market first:
+#   substreams auth
+# =============================================================================

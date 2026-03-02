@@ -1,0 +1,49 @@
+[
+  {
+    "anonymous": false,
+    "inputs": [
+      {"indexed": true,  "name": "user",   "type": "address"},
+      {"indexed": false, "name": "amount", "type": "uint256"}
+    ],
+    "name": "RewardsAccrued",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {"indexed": true,  "name": "user",   "type": "address"},
+      {"indexed": true,  "name": "to",     "type": "address"},
+      {"indexed": false, "name": "amount", "type": "uint256"}
+    ],
+    "name": "RewardsClaimed",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {"indexed": true,  "name": "asset",    "type": "address"},
+      {"indexed": false, "name": "emission", "type": "uint256"}
+    ],
+    "name": "AssetConfigUpdated",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {"indexed": true,  "name": "asset", "type": "address"},
+      {"indexed": false, "name": "index", "type": "uint256"}
+    ],
+    "name": "AssetIndexUpdated",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {"indexed": true,  "name": "user",  "type": "address"},
+      {"indexed": true,  "name": "asset", "type": "address"},
+      {"indexed": false, "name": "index", "type": "uint256"}
+    ],
+    "name": "UserIndexUpdated",
+    "type": "event"
+  }
+]

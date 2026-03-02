@@ -2,12 +2,12 @@ specVersion: v0.1.0
 
 package:
   name: aave_v2_polygon
-  version: v0.1.1
+  version: v0.1.2
   description: >
     Full-fidelity AAVE V2 indexer for Polygon — all lending events, reserve
     state, user collateral flags, lifetime totals, and incentives.
     Sinks to PostgreSQL (operational) and ClickHouse (analytics).
-  url: https://github.com/streamingfast/substreams-aave-v2-polygon
+  url: https://github.com/PaulieB14/aave-v2-polygon
   image: ./aave.jpeg
 
 imports:

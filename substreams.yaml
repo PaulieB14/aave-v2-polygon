@@ -2,7 +2,7 @@ specVersion: v0.1.0
 
 package:
   name: aave_v2_polygon
-  version: v0.1.0
+  version: v0.1.1
   description: >
     Full-fidelity AAVE V2 indexer for Polygon — all lending events, reserve
     state, user collateral flags, lifetime totals, and incentives.

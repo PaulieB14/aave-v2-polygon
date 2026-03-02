@@ -32,7 +32,7 @@ modules:
 
   - name: map_aave_events
     kind: map
-    initialBlock: 4607000
+    initialBlock: 12486774
     inputs:
       - source: sf.ethereum.type.v2.Block
     output:
@@ -40,7 +40,7 @@ modules:
 
   - name: store_reserve_state
     kind: store
-    initialBlock: 4607000
+    initialBlock: 12486774
     updatePolicy: set
     valueType: proto:aave.v1.ReserveState
     inputs:
@@ -48,7 +48,7 @@ modules:
 
   - name: store_reserve_lifetime_totals
     kind: store
-    initialBlock: 4607000
+    initialBlock: 12486774
     updatePolicy: add
     valueType: bigint
     inputs:
@@ -56,7 +56,7 @@ modules:
 
   - name: store_user_collateral
     kind: store
-    initialBlock: 4607000
+    initialBlock: 12486774
     updatePolicy: set
     valueType: string
     inputs:
@@ -64,7 +64,7 @@ modules:
 
   - name: store_protocol_stats
     kind: store
-    initialBlock: 4607000
+    initialBlock: 12486774
     updatePolicy: add
     valueType: bigint
     inputs:
@@ -74,7 +74,7 @@ modules:
   # The sink engine and schema are swapped below.
   - name: db_out
     kind: map
-    initialBlock: 4607000
+    initialBlock: 12486774
     inputs:
       - map: map_aave_events
       - store: store_reserve_state

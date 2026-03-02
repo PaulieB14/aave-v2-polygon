@@ -34,14 +34,15 @@ network: polygon
 #   LendingPool:              0x8dff5e27ea6b7ac08ebfdf9eb090f32ee9a30fcf
 #   LendingPoolConfigurator:  0x26db2B833021583566323E3b8985999981b9F1F3
 #   IncentivesController:     0x357D51124f59836DeD84c8a1730D72B749d8BC23
-#   Deployment block:         ~4,607,000  (2021-05-29)
+#   IncentivesController block: 12,486,774  (earliest — use as initialBlock)
+#   LendingPool deploy block:   12,687,245  (verified via Etherscan API v2)
 
 modules:
 
   # ── Stage 1: Extract all AAVE events from every block ─────────────────────
   - name: map_aave_events
     kind: map
-    initialBlock: 4607000
+    initialBlock: 12486774
     inputs:
       - source: sf.ethereum.type.v2.Block
     output:
@@ -55,7 +56,7 @@ modules:
 
   - name: store_reserve_state
     kind: store
-    initialBlock: 4607000
+    initialBlock: 12486774
     updatePolicy: set
     valueType: proto:aave.v1.ReserveState
     inputs:
@@ -68,7 +69,7 @@ modules:
 
   - name: store_reserve_lifetime_totals
     kind: store
-    initialBlock: 4607000
+    initialBlock: 12486774
     updatePolicy: add
     valueType: bigint
     inputs:
@@ -80,7 +81,7 @@ modules:
 
   - name: store_user_collateral
     kind: store
-    initialBlock: 4607000
+    initialBlock: 12486774
     updatePolicy: set
     valueType: string
     inputs:
@@ -92,7 +93,7 @@ modules:
 
   - name: store_protocol_stats
     kind: store
-    initialBlock: 4607000
+    initialBlock: 12486774
     updatePolicy: add
     valueType: bigint
     inputs:
@@ -105,7 +106,7 @@ modules:
   # ── Stage 3: PostgreSQL sink module ───────────────────────────────────────
   - name: db_out
     kind: map
-    initialBlock: 4607000
+    initialBlock: 12486774
     inputs:
       - map: map_aave_events
       - store: store_reserve_state

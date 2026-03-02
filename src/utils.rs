@@ -1,16 +1,23 @@
-/// Convert a raw address byte slice to a lowercase 0x-prefixed hex string.
+use substreams::scalar::BigInt;
+
+/// Convert an address byte slice to a lowercase 0x-prefixed hex string.
 pub fn addr(bytes: &[u8]) -> String {
     format!("0x{}", hex::encode(bytes))
 }
 
-/// Convert a raw 32-byte hash to a lowercase 0x-prefixed hex string.
+/// Convert a raw hash byte slice to a lowercase 0x-prefixed hex string.
 pub fn hash(bytes: &[u8]) -> String {
     format!("0x{}", hex::encode(bytes))
 }
 
-/// Convert an ethabi::Uint (U256) to a decimal string.
-pub fn u256_to_str(v: &ethabi::Uint) -> String {
+/// Convert a substreams BigInt (uint256 / any uint from abigen) to decimal string.
+pub fn u256_to_str(v: &BigInt) -> String {
     v.to_string()
+}
+
+/// Safely convert a BigInt (small uint16/uint32 fields) to u32.
+pub fn bigint_to_u32(v: &BigInt) -> u32 {
+    v.to_string().parse::<u32>().unwrap_or(0)
 }
 
 /// Concatenate tx_hash and log_index into a unique row ID.
